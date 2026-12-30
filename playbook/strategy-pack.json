@@ -1,0 +1,472 @@
+{
+  "slug": "landscaping-launch-pack",
+  "title": "Landscaping Launch Pack",
+  "description": "Built for local landscaping and lawn-care crews to protect route density, separate recurring mowing from high-ticket patio builds, follow up spring quotes cleanly, and convert seasonal cleanups into recurring routes.",
+  "version": 1,
+  "changes": null,
+  "definition": {
+    "items": [
+      {
+        "key": "landscaping_project_intake",
+        "kind": "form",
+        "name": "Lawn care and landscaping estimate request",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "label": "Email address",
+              "required": true
+            },
+            {
+              "name": "address_or_town",
+              "type": "text",
+              "label": "Neighborhood or ZIP code",
+              "required": true
+            },
+            {
+              "name": "service_track",
+              "type": "select",
+              "label": "What service are you looking for?",
+              "options": [
+                "Recurring lawn and bed maintenance",
+                "Spring or fall cleanup and mulching",
+                "Patio, walkway, or retaining wall",
+                "Drainage, grading, or sod installation",
+                "Shrub planting or yard refresh",
+                "Other landscaping project"
+              ],
+              "required": true
+            },
+            {
+              "name": "property_size",
+              "type": "select",
+              "label": "Approximate property size",
+              "options": [
+                "Standard yard (under 1/4 acre)",
+                "Medium lot (1/4 to 1/2 acre)",
+                "Large lot (1/2+ acre)",
+                "Commercial or HOA property"
+              ],
+              "required": true
+            },
+            {
+              "name": "message",
+              "type": "textarea",
+              "label": "What would you love to improve in your yard?",
+              "required": true,
+              "placeholder": "Feel free to mention timeline, problem spots, or target budget."
+            }
+          ],
+          "submitText": "Request yard estimate",
+          "description": "Splits recurring lawn routes from hardscape builds and verifies neighborhood fit.",
+          "successMessage": "Thanks. We received your yard details and will check route availability and follow up within 1 to 2 business days."
+        },
+        "widgetKey": "contact_quote"
+      },
+      {
+        "key": "landscaping_cleanup_callback",
+        "kind": "form",
+        "name": "Route and seasonal cleanup check",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "address_or_town",
+              "type": "text",
+              "label": "Neighborhood or ZIP code",
+              "required": true
+            },
+            {
+              "name": "cleanup_need",
+              "type": "select",
+              "label": "Main interest",
+              "options": [
+                "Weekly or biweekly maintenance",
+                "Spring mulch and bed cleanup",
+                "Fall leaf removal and pruning"
+              ]
+            }
+          ],
+          "submitText": "Check route availability",
+          "description": "Short form for homeowners checking recurring route or seasonal cleanup openings.",
+          "successMessage": "Got it. We will check our crew schedule in your neighborhood and call back."
+        },
+        "widgetKey": "home_callback"
+      },
+      {
+        "key": "landscaping_design_walk",
+        "kind": "booking_type",
+        "name": "On-site yard and hardscape walkthrough",
+        "content": {
+          "summary": "We walk your yard, discuss drainage, plantings, or patio options, and follow up with a clear written estimate.",
+          "durationMinutes": 30
+        },
+        "widgetKey": "services_estimate"
+      },
+      {
+        "key": "landscaping_jobs",
+        "kind": "pipeline",
+        "name": "Landscaping Jobs",
+        "content": {
+          "stages": [
+            {
+              "key": "new",
+              "name": "New",
+              "rottenDays": 1,
+              "probability": 10
+            },
+            {
+              "key": "walked",
+              "name": "Walked or Scoped",
+              "rottenDays": 4,
+              "probability": 30
+            },
+            {
+              "key": "quoted",
+              "name": "Quoted",
+              "rottenDays": 10,
+              "probability": 50
+            },
+            {
+              "key": "scheduled",
+              "name": "Scheduled",
+              "rottenDays": null,
+              "probability": 85
+            },
+            {
+              "key": "done",
+              "name": "Done",
+              "rottenDays": null,
+              "probability": 100
+            }
+          ],
+          "markers": {
+            "done": "done",
+            "quoted": "quoted"
+          }
+        }
+      },
+      {
+        "key": "landscaping_quote_follow_up",
+        "kind": "follow_up",
+        "name": "Landscaping estimate follow-up",
+        "content": {
+          "steps": [
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>Just checking in to make sure the landscaping estimate we sent arrived clearly. Happy to adjust plant choices, phases, or timing to fit what you have in mind.</p><p>Reply here or call {{businessPhone}} anytime.</p><p>{{businessName}}</p>",
+              "subject": "Checking in on your yard estimate — {{businessName}}",
+              "waitDays": 2
+            },
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>One quick final check-in on the quote from {{businessName}} as our crew calendar fills up for the season. If you already got taken care of, no worries — otherwise reply here or call {{businessPhone}}.</p><p>{{businessName}}<br>{{businessPhone}}</p>",
+              "subject": "Still thinking through your yard project?",
+              "waitDays": 4
+            }
+          ],
+          "description": "Two polite check-ins after sending a yard quote: Day 2 and Day 6, stopping on reply."
+        }
+      },
+      {
+        "key": "landscaping_quoted_starts_follow_up",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Quoted starts yard estimate follow-up",
+        "content": {
+          "stage": "quoted",
+          "action": "start_follow_up",
+          "followUp": "landscaping_quote_follow_up",
+          "pipeline": "landscaping_jobs"
+        }
+      },
+      {
+        "key": "landscaping_seasonal_retention",
+        "kind": "task_book",
+        "name": "After-photos, review, and seasonal route conversion",
+        "content": {
+          "steps": [
+            {
+              "key": "after_photos_review",
+              "who": "job_owner",
+              "why": "Real local yard photos drive neighborhood inquiries all season.",
+              "title": "Snap clean after-photos with permission and send Google review link",
+              "dueDays": 1
+            },
+            {
+              "key": "route_invite",
+              "who": "job_owner",
+              "why": "Happy cleanup clients are the easiest route additions.",
+              "title": "Check in on plantings or mulch and offer a recurring maintenance spot",
+              "dueDays": 10
+            },
+            {
+              "key": "next_season_cleanup",
+              "who": "installer",
+              "why": "Turns spring mulch clients into fall leaf cleanups and vice versa.",
+              "title": "Next-season cleanup invite 5 months after completion",
+              "dueDays": 150
+            }
+          ],
+          "description": "Captures real yard proof and converts one-off cleanups into recurring care."
+        }
+      },
+      {
+        "key": "landscaping_done_starts_checklist",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Done starts seasonal retention checklist",
+        "content": {
+          "stage": "done",
+          "action": "start_checklist",
+          "pipeline": "landscaping_jobs",
+          "checklist": "landscaping_seasonal_retention"
+        }
+      },
+      {
+        "key": "weekly_posting_times",
+        "kind": "social_schedule",
+        "name": "Weekly posting times",
+        "content": {
+          "times": [
+            {
+              "day": 2,
+              "time": "08:00",
+              "networks": [
+                "facebook",
+                "instagram"
+              ]
+            },
+            {
+              "day": 4,
+              "time": "11:30",
+              "networks": [
+                "facebook",
+                "linkedin"
+              ]
+            },
+            {
+              "day": 6,
+              "time": "09:00",
+              "networks": [
+                "facebook",
+                "instagram"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "plays": [
+      {
+        "key": "enquiry",
+        "why": "Splits mowing routes from custom yard builds and checks neighborhood fit upfront.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "landscaping_project_intake",
+          "landscaping_cleanup_callback"
+        ],
+        "title": "Homeowner sends a maintenance or hardscape estimate request",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "job_opens",
+        "why": "Nothing sits buried in missed calls, texts, or a messy inbox.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "new"
+        },
+        "items": [
+          "landscaping_jobs"
+        ],
+        "title": "Every new request opens under New",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "book_slot",
+        "why": "Books qualified patio and drainage walks cleanly during spring rush.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "landscaping_design_walk"
+        ],
+        "title": "Homeowner books an on-site yard walkthrough",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "mark_quoted",
+        "why": "Starts automatic quote check-ins while crews are out in the field.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "landscaping_quoted_starts_follow_up"
+        ],
+        "title": "Deliver written yard estimate and move job to Quoted",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "auto_follow_up",
+        "why": "Closes spring and summer quotes and stops immediately when the homeowner replies.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "landscaping_quote_follow_up"
+        ],
+        "title": "Two friendly estimate follow-ups run automatically",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "post_job_checklist",
+        "why": "Builds visual neighborhood proof and recurring route revenue.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "done"
+        },
+        "items": [
+          "landscaping_done_starts_checklist",
+          "landscaping_seasonal_retention"
+        ],
+        "title": "Capture after-photos, request review, and invite next-season care",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "weekly_social",
+        "why": "Turns finished local yards into neighborhood inquiries.",
+        "lane": "owner",
+        "when": {
+          "kind": "every",
+          "every": "week"
+        },
+        "items": [
+          "weekly_posting_times"
+        ],
+        "title": "Post before-and-after yard photos and seasonal tips weekly",
+        "onByDefault": true,
+        "buyerMayChange": true
+      }
+    ],
+    "questions": [
+      {
+        "key": "shop_name",
+        "help": "Shown as the sender on your follow-up emails.",
+        "label": "What is your landscaping company called?",
+        "target": {
+          "kind": "live",
+          "field": "businessName"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_phone",
+        "help": "Printed in your emails so customers can call instead of replying.",
+        "label": "Best phone number for estimate calls and scheduling",
+        "target": {
+          "kind": "live",
+          "field": "businessPhone"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_street",
+        "help": "Emails to customers must show a postal address.",
+        "label": "Office or mailing address",
+        "target": {
+          "kind": "live",
+          "field": "businessAddress"
+        }
+      },
+      {
+        "key": "shop_city",
+        "label": "Primary city or route hub",
+        "target": {
+          "kind": "live",
+          "field": "businessCity"
+        }
+      },
+      {
+        "key": "shop_hours",
+        "help": "For example: Mon to Fri, 7 to 5.",
+        "label": "Standard office and estimate hours",
+        "target": {
+          "kind": "live",
+          "field": "businessHours"
+        }
+      }
+    ],
+    "launchSteps": [
+      {
+        "key": "check_details",
+        "title": "Check your business name, phone, and mailing address",
+        "detail": "These appear on every customer follow-up email the pack sends."
+      },
+      {
+        "key": "sending_address",
+        "title": "Set up the email address your messages come from",
+        "detail": "Automatic follow-up emails stay paused until a sending address is verified.",
+        "doneWhen": {
+          "check": "sending_address"
+        }
+      },
+      {
+        "key": "try_quote_form",
+        "title": "Submit your own main request form once",
+        "detail": "Confirm the submission lands cleanly in Contacts and opens a new tracked job."
+      },
+      {
+        "key": "review_emails",
+        "title": "Read the follow-up emails and tune them to sound like you",
+        "detail": "Follow-ups arrive turned off so nothing goes out before you review them."
+      },
+      {
+        "key": "turn_on_follow_up",
+        "title": "Turn the automatic follow-up on",
+        "detail": "Once on, moving a job to the quoted stage starts the follow-up automatically.",
+        "doneWhen": {
+          "item": "landscaping_quote_follow_up",
+          "check": "item_on"
+        }
+      }
+    ],
+    "leadBecomesJob": true,
+    "definitionVersion": 2
+  }
+}
